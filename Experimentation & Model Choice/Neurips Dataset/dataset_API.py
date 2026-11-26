@@ -16,7 +16,7 @@ BASE_DIR = Path(__file__).resolve().parent          #...\Neurips Dataset
 CSV_DIR = BASE_DIR / "Dataset"                      #...\Neurips Dataset\Dataset
 CSV_DIR.mkdir(exist_ok=True)
 
-#This is the data scrapping API which we need to get the data of the NeurIPS conference
+#This is the data scraping API which we need to get the data of the NeurIPS conference
 client = openreview.api.OpenReviewClient(
     baseurl='https://api2.openreview.net',
     username=os.getenv('OPENREVIEW_USERNAME'),
@@ -41,7 +41,7 @@ submissions = client.get_all_notes(content={'venueid': api2_venueid})
 #creating a csv file around the main code where we select the information we need
 with open(CSV_DIR / "neurips_accepted_submissions.csv", 'w', newline='', encoding='utf-8') as csvfile:
     writer = csv.writer(csvfile)
-    writer.writerow(['Number', 'Title', 'Abstract', 'Authors', 'Primary Area'])  # header row
+    writer.writerow(['Number', 'Title', 'Abstract', 'Authors', 'Primary Area', 'Keywords'])  # header row
 
     # Loop inside the 'with' block
     for submission in submissions:
@@ -49,6 +49,10 @@ with open(CSV_DIR / "neurips_accepted_submissions.csv", 'w', newline='', encodin
         abstract = submission.content.get('abstract', {}).get('value')
         #primary_area = the official neurips topic of the paper, same .get pattern as title and abstract
         primary_area = submission.content.get('primary_area', {}).get('value')
+        #keywords = the authors own list of keywords, stored as a list of strings
+        #we strip whitespace and join them with "; " like the authors below, no other cleaning here
+        keywords = submission.content.get('keywords', {}).get('value', [])
+        keywords = [k.strip() for k in keywords if k and k.strip()]
         author_ids = submission.content.get('authorids', {}).get('value', [])
         author_profiles = openreview.tools.get_profiles(client, author_ids)
 
@@ -58,4 +62,4 @@ with open(CSV_DIR / "neurips_accepted_submissions.csv", 'w', newline='', encodin
             authors.append(author.get_preferred_name(pretty=True))
 
         # Write submission to CSV
-        writer.writerow([submission.number, title, abstract, "; ".join(authors), primary_area])
+        writer.writerow([submission.number, title, abstract, "; ".join(authors), primary_area, "; ".join(keywords)])
