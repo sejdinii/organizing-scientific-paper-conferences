@@ -14,7 +14,7 @@ Code for my master thesis. The tool takes a list of papers and a set of rooms, g
 Install the packages:
 
 ```
-pip install numpy pandas scipy torch sentence-transformers openreview-py dotenv
+pip install numpy pandas scipy torch sentence-transformers openreview-py dotenv ortools
 ```
 
 Then run:
