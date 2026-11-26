@@ -348,12 +348,12 @@ def paper_similarity_of(assign):
 print(f"\nrunning GRASP across {len(SEEDS)} seeds ({TIME_BUDGET}s budget each)...")
 t0 = time.perf_counter()
 seed_rows = []
-global_best_obj = -1.0
+global_best_obj = -np.inf
 global_best_assign = None
 for seed in SEEDS:
     random.seed(seed)
     np.random.seed(seed)
-    seed_best_obj = -1.0
+    seed_best_obj = -np.inf
     seed_best_assign = None
     restarts = 0
     t_seed = time.perf_counter()

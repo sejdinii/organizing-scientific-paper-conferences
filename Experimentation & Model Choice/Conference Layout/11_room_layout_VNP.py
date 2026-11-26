@@ -431,7 +431,7 @@ def paper_similarity_of(assign):
 print(f"\nrunning VNS across {len(SEEDS)} seeds ({TIME_BUDGET}s budget each)...")
 t0 = time.perf_counter()
 seed_rows = []
-global_best_obj = -1.0
+global_best_obj = -np.inf
 global_best_assign = None
 for seed in SEEDS:
     random.seed(seed)

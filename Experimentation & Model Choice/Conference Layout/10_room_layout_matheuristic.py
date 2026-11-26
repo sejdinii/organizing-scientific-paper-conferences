@@ -392,12 +392,12 @@ def fix_and_optimize(assign, F, deadline):
 print(f"\nrunning the matheuristic across {len(SEEDS)} seeds ({TIME_BUDGET}s budget each)...")
 t0 = time.perf_counter()
 seed_rows = []
-global_best_obj = -1.0
+global_best_obj = -np.inf
 global_best_assign = None
 for seed in SEEDS:
     random.seed(seed)
     np.random.seed(seed)
-    seed_best_obj = -1.0
+    seed_best_obj = -np.inf
     seed_best_assign = None
     iters = 0
     restarts = 0

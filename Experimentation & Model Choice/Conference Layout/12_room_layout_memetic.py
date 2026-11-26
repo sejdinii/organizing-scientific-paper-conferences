@@ -427,7 +427,7 @@ def crossover(p1, p2):
         if not feasible:
             return None  #this child cant be made legal, throw it away
         best_r = None
-        best_gain = -1.0
+        best_gain = -np.inf
         for r in feasible:
             members = np.where(child == r)[0]
             gain = W[i, members].sum() if len(members) > 0 else 0.0
@@ -457,7 +457,7 @@ def paper_similarity_of(assign):
 print(f"\nrunning the memetic algorithm across {len(SEEDS)} seeds ({TIME_BUDGET}s budget each)...")
 t0 = time.perf_counter()
 seed_rows = []
-global_best_obj = -1.0
+global_best_obj = -np.inf
 global_best_assign = None
 for seed in SEEDS:
     random.seed(seed)

@@ -211,7 +211,7 @@ def grasp(sizes, caps, W, min_per_room, time_budget, seeds,
     similarity, used only for reporting - grasp itself never looks at it."""
 
     seed_rows = []
-    global_best_obj = -1.0
+    global_best_obj = -np.inf
     global_best = None
 
     for seed in seeds:
@@ -220,7 +220,7 @@ def grasp(sizes, caps, W, min_per_room, time_budget, seeds,
         random.seed(seed)
         np.random.seed(seed)
 
-        seed_best_obj = -1.0
+        seed_best_obj = -np.inf
         seed_best = None
         restarts = 0
         t_seed = time.perf_counter()

@@ -309,7 +309,7 @@ def extract_assignment(solver):
 print(f"\nrunning CP-SAT across {len(SEEDS)} seeds ({TIME_BUDGET}s limit each)...")
 t0 = time.perf_counter()
 seed_rows = []
-global_best_obj = -1.0
+global_best_obj = -np.inf
 global_best_assign = None
 for seed in SEEDS:
     solver = cp_model.CpSolver()  #a fresh solver per seed
