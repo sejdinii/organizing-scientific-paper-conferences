@@ -35,7 +35,7 @@ import pandas as pd
 # subfolder to the list of places python searches for files, and then import
 # every worker by its plain file name. folder names can be anything this way
 BASE_DIR = Path(__file__).resolve().parent
-for sub in ("Embeddings", "Clustering", "Heuristics", "Layout evaluation"):
+for sub in ("Embeddings", "Clustering", "Heuristics", "Layout Evaluation"):
     sys.path.insert(0, str(BASE_DIR / sub))
 
 from embeddings_miniLM import embed
@@ -229,13 +229,13 @@ def main():
     tree = build_tree(emb)
     labels = cut_tree(tree, n_clusters)
     while True:
-        cluster_ids, sizes, centroids, clusters_pos = cluster_info(emb, labels)
+        cluster_ids, sizes, sums, clusters_pos = cluster_info(emb, labels)
         if sizes.max() <= caps.max() or n_clusters >= n:
             break
         n_clusters = min(n, n_clusters + max(1, n_clusters // 5))
         print(f"  a cluster was bigger than the largest room - re-cutting into {n_clusters}")
         labels = cut_tree(tree, n_clusters)
-    W = similarity_table(centroids)
+    W = similarity_table(sums)
     print(f"{len(cluster_ids)} clusters (sizes {sizes.min()}-{sizes.max()})")
 
     # ---- step 6: clusters -> rooms, with grasp ----

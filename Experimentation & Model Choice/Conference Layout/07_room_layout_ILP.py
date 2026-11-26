@@ -184,31 +184,34 @@ if MIN_PAPERS_PER_ROOM * R > n_papers:
     raise SystemExit(1)
 
 #CLUSTER STATS
-#one size and one centroid per cluster, computed once
-#the centroid is the average of the clusters paper vectors, normalised back
-#to unit length, the +1e-12 stops a divide by zero on a degenerate centroid
-#these centroids are what the optimisation actually works with (section 3.4)
+#one size and one vector sum per cluster, computed once
+#the sum of the clusters paper vectors, not their mean, so that W below
+#adds up exactly to the paper-level similarity (see SIMILARITY TABLE)
 t0 = time.perf_counter()
 size = []
-centroids = []
+cluster_sums = []
 for c in cluster_ids:
     mask = (clusters["cluster"] == c).to_numpy()
     size.append(int(mask.sum()))
-    cen = embeddings[mask].mean(axis=0)
-    centroids.append(cen / (np.linalg.norm(cen) + 1e-12))
-centroids = np.array(centroids)
+    cluster_sums.append(embeddings[mask].sum(axis=0).astype(np.float64))
+cluster_sums = np.array(cluster_sums)
 size = np.array(size)
 timings["cluster_stats"] = time.perf_counter() - t0
 
 #SIMILARITY TABLE
-#W holds the similarity between every pair of centroids, the W table of section 3.4
-#negatives get clipped to zero and the diagonal set to zero, since only real
-#closeness between two different clusters should earn points
+#W[a][b] = sum_a . sum_b, the total cosine similarity over every paper pair
+#with one paper in cluster a and one in b (the vectors are length 1)
+#so the objective, W summed over cluster pairs sharing a room, is the total
+#similarity of the paper pairs sharing a room minus the within-cluster
+#pairs, which no layout changes. with every room exactly full, maximising
+#it maximises the average within-room paper similarity itself
+#no clipping, a negative entry is a real penalty. the diagonal is set to
+#zero, a cluster earns nothing for sitting with itself
 #W_int is the same table scaled by 1000 and rounded, cp-sat can only maximise
 #an integer objective (or-tools docs), the float W stays for the comparable score
 t0 = time.perf_counter()
-sim = centroids @ centroids.T
-W = np.maximum(sim, 0.0)  #float weights for the comparable objective
+sim = cluster_sums @ cluster_sums.T
+W = sim.copy()  #float weights for the comparable objective
 np.fill_diagonal(W, 0.0)
 W_int = np.rint(W * 1000).astype(int)  #integer weights for the cp-sat model
 timings["similarity"] = time.perf_counter() - t0

@@ -5,8 +5,8 @@
 #the tree then gets cut at a chosen height and gives n_clusters small topic boxes.
 
 #this file also computes what grasp needs to know about the clusters:
-#how many papers each one holds, its centroid (the average direction of its
-#papers), and the cluster-vs-cluster similarity table W. that way grasp only
+#how many papers each one holds, the sum of its paper vectors, and the
+#cluster-vs-cluster similarity table W. that way grasp only
 #has to decide which cluster goes into which room, nothing else.
 
 #strict rule: this file knows nothing about csvs, users, rooms or paths.
@@ -53,8 +53,9 @@ def cluster(embeddings, n_clusters):
 
 
 def cluster_info(embeddings, labels):
-    """describes the clusters for grasp: sizes, centroids, and which cluster
-    each paper sits in. returns (cluster_ids, sizes, centroids, clusters_pos)."""
+    """describes the clusters for grasp: sizes, the sum of each clusters paper
+    vectors, and which cluster each paper sits in.
+    returns (cluster_ids, sizes, sums, clusters_pos)."""
 
     labels = np.asarray(labels)
 
@@ -63,7 +64,7 @@ def cluster_info(embeddings, labels):
     C = len(cluster_ids)
 
     sizes = np.zeros(C, dtype=int)
-    centroids = np.zeros((C, embeddings.shape[1]), dtype=np.float32)
+    sums = np.zeros((C, embeddings.shape[1]), dtype=np.float64)
 
     for i, c in enumerate(cluster_ids):
         mask = labels == c
@@ -71,29 +72,31 @@ def cluster_info(embeddings, labels):
         # size = simply how many papers carry this label
         sizes[i] = mask.sum()
 
-        # centroid = the average of the clusters vectors, then scaled back to
-        # length 1 (averaging shortens vectors a bit, and all our similarity
-        # math assumes length 1). the +1e-12 just makes sure we never divide
-        # by zero, do not remove it
-        cen = embeddings[mask].mean(axis=0)
-        centroids[i] = cen / (np.linalg.norm(cen) + 1e-12)
+        # the plain sum of the clusters vectors - not the mean, and not
+        # scaled to length 1. similarity_table explains why the sum is exact
+        sums[i] = embeddings[mask].sum(axis=0)
 
     # clusters_pos: for every paper, the row number of its cluster in
-    # sizes/centroids. this is the link that lets us translate a cluster->room
+    # sizes/sums. this is the link that lets us translate a cluster->room
     # answer back into a paper->room answer at the end
     id_to_pos = {c: i for i, c in enumerate(cluster_ids)}
     clusters_pos = np.array([id_to_pos[c] for c in labels])
 
-    return cluster_ids, sizes, centroids, clusters_pos
+    return cluster_ids, sizes, sums, clusters_pos
 
 
-def similarity_table(centroids):
+def similarity_table(sums):
     """the table W that grasp optimizes on: W[a][b] = how alike clusters a and b are."""
 
-    # centroids are length 1, so a plain matrix multiply gives all the cosine
-    # similarities at once. negatives get clipped to 0 (rare and tiny for
-    # abstracts, and grasp only rewards positive togetherness anyway)
-    W = np.maximum(centroids @ centroids.T, 0.0)
+    # W[a][b] = sum_a . sum_b, which is exactly the total cosine similarity
+    # over every paper pair with one paper in a and one in b (the vectors are
+    # length 1). so the score of a layout, the sum of W over cluster pairs
+    # sharing a room, is the total similarity of all paper pairs sharing a
+    # room, minus the pairs inside a cluster, which no layout can change.
+    # with every room exactly full that total has a fixed number of pairs, so
+    # maximizing the score maximizes the average within-room paper
+    # similarity itself. no clipping: a negative entry is a real penalty
+    W = sums @ sums.T
 
     # zero the diagonal so a cluster cant score points for being with itself
     np.fill_diagonal(W, 0.0)

@@ -199,26 +199,29 @@ if MIN_PAPERS_PER_ROOM * R > n_papers:
     raise SystemExit(1)
 
 #CLUSTER STATS
-#one size and one centroid per cluster, computed once
-#the centroid is the average of the clusters paper vectors, normalised back
-#to unit length, the +1e-12 stops a divide by zero on a degenerate centroid
-#these centroids are what the search actually works with
+#one size and one vector sum per cluster, computed once
+#the sum of the clusters paper vectors, not their mean, so that W below
+#adds up exactly to the paper-level similarity (see SIMILARITY TABLE)
 t0 = time.perf_counter()
 size = np.zeros(C, dtype=int)
-centroids = np.zeros((C, embeddings.shape[1]), dtype=np.float32)
+cluster_sums = np.zeros((C, embeddings.shape[1]), dtype=np.float64)
 for i, c in enumerate(cluster_ids):
     mask = (clusters["cluster"] == c).to_numpy()
     size[i] = int(mask.sum())
-    cen = embeddings[mask].mean(axis=0)
-    centroids[i] = cen / (np.linalg.norm(cen) + 1e-12)
+    cluster_sums[i] = embeddings[mask].sum(axis=0)
 timings["cluster_stats"] = time.perf_counter() - t0
 
 #SIMILARITY TABLE
-#W holds the similarity between every pair of centroids
-#negatives get clipped to zero and the diagonal set to zero, since only real
-#closeness between two different clusters should earn points
+#W[a][b] = sum_a . sum_b, the total cosine similarity over every paper pair
+#with one paper in cluster a and one in b (the vectors are length 1)
+#so the objective, W summed over cluster pairs sharing a room, is the total
+#similarity of the paper pairs sharing a room minus the within-cluster
+#pairs, which no layout changes. with every room exactly full, maximising
+#it maximises the average within-room paper similarity itself
+#no clipping, a negative entry is a real penalty. the diagonal is set to
+#zero, a cluster earns nothing for sitting with itself
 t0 = time.perf_counter()
-W = np.maximum(centroids @ centroids.T, 0.0)
+W = cluster_sums @ cluster_sums.T
 np.fill_diagonal(W, 0.0)
 timings["similarity"] = time.perf_counter() - t0
 
