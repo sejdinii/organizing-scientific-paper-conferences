@@ -1,0 +1,39 @@
+found results for: 08 (GRASP), 09 (Tabu Search), 10 (Matheuristic), 11 (VNS), 12 (Memetic)
+not run / skipped: 07 (CP-SAT (exact))
+comparing on 20 shared seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+reference: 471723.5528
+  (no 07 results - using the best heuristic value as reference (NOT a proven optimum))
+
+================== SUMMARY ==================
+id       method  obj_best  obj_mean  obj_std  gap_best_%  gap_mean_%  sim_mean  mean_s
+08        GRASP 435220.48 432828.08 1418.100       7.738       8.245    0.3616   60.41
+09  Tabu Search 433215.32 425708.28 3988.723       8.163       9.755    0.3559   60.04
+10 Matheuristic 471723.55 463404.56 5784.411       0.000       1.764    0.3861   60.01
+11          VNS 433919.48 425660.67 3504.237       8.014       9.765    0.3558   60.17
+12      Memetic 452251.10 441478.46 6656.984       4.128       6.412    0.3685   60.22
+(gap_%, = how far below the reference objective; 0 means it matched the optimum)
+
+latex table for the paper: 13 Heuristics Method Comparison/13_table_heuristics.tex
+
+================== STATISTICAL TESTS (objective, paired by seed) ==================
+Friedman test across 5 heuristics: chi2 = 75.320, p = 1.705e-15
+  -> a significant difference among the heuristics at alpha = 0.05.
+
+pairwise Wilcoxon signed-rank (Holm-corrected):
+           A            B  median_obj_diff  p_raw  p_holm note
+       GRASP  Tabu Search        6333.3428 0.0000  0.0000     
+       GRASP Matheuristic      -31832.8213 0.0000  0.0000     
+       GRASP          VNS        7620.4458 0.0000  0.0000     
+       GRASP      Memetic       -8785.0441 0.0000  0.0000     
+ Tabu Search Matheuristic      -38269.1940 0.0000  0.0000     
+ Tabu Search          VNS        -341.1995 0.3683  0.3683     
+ Tabu Search      Memetic      -15684.4918 0.0000  0.0000     
+Matheuristic          VNS       39446.3810 0.0000  0.0000     
+Matheuristic      Memetic       20044.7747 0.0000  0.0000     
+         VNS      Memetic      -16393.2747 0.0000  0.0000     
+(median_obj_diff = median of A-B across seeds; p_holm < 0.05 means a real difference)
+
+highest mean objective: Matheuristic (463404.56)
+
+saved into: 13 Heuristics Method Comparison

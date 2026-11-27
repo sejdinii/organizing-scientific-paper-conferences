@@ -1,0 +1,17 @@
+% written by 13_layout_method_comparison.py - do not edit by hand, rerun the script
+\begin{table}
+\centering
+\caption{Performance of the heuristics with a 60\,s time budget per attempt (529 clusters, 12 rooms, 20 attempts per method). Scores are $f(a)$ (Eq.~1); the spread is their standard deviation over the attempts. Paper similarity is the mean of $S$ (Eq.~2) over the attempts' layouts. Start layouts counts the layouts built from scratch per attempt. Best value per row in bold.}
+\label{tab:heuristics}
+\begin{tabular}{lrrrrr}
+\hline
+ & GRASP & Tabu & Matheuristic & VNS & Memetic \\
+\hline
+Best score & 435\,220 & 433\,215 & \textbf{471\,724} & 433\,919 & 452\,251 \\
+Average score & 432\,828 & 425\,708 & \textbf{463\,405} & 425\,661 & 441\,478 \\
+Spread (std) & \textbf{1\,418} & 3\,989 & 5\,784 & 3\,504 & 6\,657 \\
+Paper similarity & 0.3616 & 0.3559 & \textbf{0.3861} & 0.3558 & 0.3685 \\
+Start layouts per attempt & 80.3 & 1.9 & 1.8 & 1.0 & 20.0 \\
+\hline
+\end{tabular}
+\end{table}

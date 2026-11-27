@@ -1,0 +1,58 @@
+5286 papers in 529 clusters -> 12 rooms
+experiment: 20 seeds x 60.0s each (~1200s of search total)
+freeing 12 clusters per exact re-optimisation step
+
+running the matheuristic across 20 seeds (60.0s budget each)...
+  seed  0: objective 463469.86  similarity 0.3861  (2 restarts, 2008 sub-solves)
+  seed  1: objective 459390.81  similarity 0.3828  (2 restarts, 1867 sub-solves)
+  seed  2: objective 468404.01  similarity 0.3901  (2 restarts, 2053 sub-solves)
+  seed  3: objective 471030.75  similarity 0.3922  (1 restarts, 2196 sub-solves)
+  seed  4: objective 471723.55  similarity 0.3927  (1 restarts, 2064 sub-solves)
+  seed  5: objective 466875.01  similarity 0.3888  (2 restarts, 1930 sub-solves)
+  seed  6: objective 464018.39  similarity 0.3866  (2 restarts, 2090 sub-solves)
+  seed  7: objective 457140.23  similarity 0.3810  (2 restarts, 1905 sub-solves)
+  seed  8: objective 469098.95  similarity 0.3906  (2 restarts, 2134 sub-solves)
+  seed  9: objective 453192.87  similarity 0.3779  (2 restarts, 1753 sub-solves)
+  seed 10: objective 452347.39  similarity 0.3772  (2 restarts, 1827 sub-solves)
+  seed 11: objective 457567.68  similarity 0.3814  (2 restarts, 1626 sub-solves)
+  seed 12: objective 467066.39  similarity 0.3890  (1 restarts, 2193 sub-solves)
+  seed 13: objective 470160.57  similarity 0.3915  (1 restarts, 2208 sub-solves)
+  seed 14: objective 464595.75  similarity 0.3870  (2 restarts, 2215 sub-solves)
+  seed 15: objective 468679.26  similarity 0.3903  (2 restarts, 2454 sub-solves)
+  seed 16: objective 465654.20  similarity 0.3879  (2 restarts, 2144 sub-solves)
+  seed 17: objective 457708.86  similarity 0.3815  (2 restarts, 1735 sub-solves)
+  seed 18: objective 458137.84  similarity 0.3818  (2 restarts, 1867 sub-solves)
+  seed 19: objective 461828.89  similarity 0.3848  (2 restarts, 1858 sub-solves)
+
+=== across seeds ===
+objective   best 471723.55   mean 463404.56   std 5784.411
+similarity  best   0.3927   mean   0.3861   std 0.0046
+
+=== best run, room summary ===
+   room  capacity  papers  fill_pct  n_clusters  avg_paper_similarity
+ Room 1       700     700     100.0          55                0.4576
+ Room 2       600     600     100.0          46                0.4663
+ Room 3       550     550     100.0          53                0.3957
+ Room 4       500     500     100.0          56                0.3423
+ Room 5       450     450     100.0          46                0.3731
+ Room 6       425     425     100.0          39                0.3858
+ Room 7       400     400     100.0          44                0.3649
+ Room 8       380     380     100.0          39                0.3682
+ Room 9       350     350     100.0          38                0.3232
+Room 10       320     320     100.0          39                0.2791
+Room 11       300     300     100.0          33                0.3227
+Room 12       311     311     100.0          41                0.3208
+
+best-run average within-room paper similarity: 0.3927
+  random-assignment baseline (same room sizes): 0.3040
+  lift over random: +0.0887
+
+=== timing summary (seconds) ===
+  load_data            0.00
+  cluster_stats        0.01
+  similarity           0.00
+  experiment        1200.21
+  save_outputs         0.01
+  TOTAL             1200.24
+
+saved: 10_room_assignment.csv, 10_room_summary.csv, 10_seed_results.csv, 10_optimization_metrics.csv

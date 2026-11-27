@@ -1,0 +1,57 @@
+5286 papers in 529 clusters -> 12 rooms
+experiment: 20 seeds x 60.0s each (~1200s of search total)
+
+running the memetic algorithm across 20 seeds (60.0s budget each)...
+  seed  0: objective 442583.11  similarity 0.3694  (282 generations)
+  seed  1: objective 451676.55  similarity 0.3767  (284 generations)
+  seed  2: objective 434877.53  similarity 0.3632  (215 generations)
+  seed  3: objective 450904.24  similarity 0.3760  (343 generations)
+  seed  4: objective 437333.07  similarity 0.3652  (193 generations)
+  seed  5: objective 434538.46  similarity 0.3629  (184 generations)
+  seed  6: objective 430551.45  similarity 0.3597  (172 generations)
+  seed  7: objective 442087.38  similarity 0.3690  (245 generations)
+  seed  8: objective 449740.99  similarity 0.3751  (290 generations)
+  seed  9: objective 436798.39  similarity 0.3647  (199 generations)
+  seed 10: objective 437324.22  similarity 0.3652  (248 generations)
+  seed 11: objective 437604.64  similarity 0.3654  (246 generations)
+  seed 12: objective 452251.10  similarity 0.3771  (263 generations)
+  seed 13: objective 449947.04  similarity 0.3753  (258 generations)
+  seed 14: objective 442103.08  similarity 0.3690  (260 generations)
+  seed 15: objective 436446.81  similarity 0.3645  (237 generations)
+  seed 16: objective 448521.41  similarity 0.3741  (325 generations)
+  seed 17: objective 439141.54  similarity 0.3666  (268 generations)
+  seed 18: objective 432985.97  similarity 0.3617  (186 generations)
+  seed 19: objective 442152.27  similarity 0.3690  (278 generations)
+
+=== across seeds ===
+objective   best 452251.10   mean 441478.46   std 6656.984
+similarity  best   0.3771   mean   0.3685   std 0.0053
+
+=== best run, room summary ===
+   room  capacity  papers  fill_pct  n_clusters  avg_paper_similarity
+ Room 1       700     700     100.0          45                0.4353
+ Room 2       600     600     100.0          44                0.4056
+ Room 3       550     550     100.0          53                0.4092
+ Room 4       500     500     100.0          33                0.4201
+ Room 5       450     450     100.0          54                0.3292
+ Room 6       425     425     100.0          56                0.3612
+ Room 7       400     400     100.0          38                0.3533
+ Room 8       380     380     100.0          76                0.2659
+ Room 9       350     350     100.0          19                0.3199
+Room 10       320     320     100.0          42                0.3026
+Room 11       300     300     100.0          32                0.2904
+Room 12       311     311     100.0          37                0.3320
+
+best-run average within-room paper similarity: 0.3771
+  random-assignment baseline (same room sizes): 0.3040
+  lift over random: +0.0731
+
+=== timing summary (seconds) ===
+  load_data            0.00
+  cluster_stats        0.01
+  similarity           0.00
+  experiment        1204.47
+  save_outputs         0.01
+  TOTAL             1204.50
+
+saved: 12_room_assignment.csv, 12_room_summary.csv, 12_seed_results.csv, 12_optimization_metrics.csv

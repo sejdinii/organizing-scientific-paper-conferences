@@ -1,0 +1,22 @@
+layout,metric,value,random_mean,random_std,lift,ratio,papers,rooms,detail
+GRASP old (clipped mean W),similarity S(a),0.3411,0.3041,0.0004,0.037,1.122,5286,12,
+GRASP old (clipped mean W),pair agreement A(a): Primary Area,0.2097,0.1661,0.0008,0.0436,1.262,5286,12,
+GRASP old (clipped mean W),keyword concentration,0.3632,0.217,0.0027,0.1462,1.674,5286,12,571 keywords with 5-700 papers
+GRASP,similarity S(a),0.3635,0.3041,0.0004,0.0594,1.195,5286,12,
+GRASP,pair agreement A(a): Primary Area,0.2375,0.1661,0.0009,0.0714,1.43,5286,12,
+GRASP,keyword concentration,0.3783,0.2177,0.0026,0.1605,1.737,5286,12,571 keywords with 5-700 papers
+Tabu,similarity S(a),0.3619,0.3041,0.0004,0.0578,1.19,5286,12,
+Tabu,pair agreement A(a): Primary Area,0.2361,0.1661,0.0009,0.07,1.421,5286,12,
+Tabu,keyword concentration,0.385,0.2177,0.0027,0.1673,1.768,5286,12,571 keywords with 5-700 papers
+Matheuristic,similarity S(a),0.3896,0.3041,0.0004,0.0855,1.281,5286,12,
+Matheuristic,pair agreement A(a): Primary Area,0.2647,0.1661,0.0009,0.0985,1.593,5286,12,
+Matheuristic,keyword concentration,0.4459,0.2176,0.0023,0.2283,2.049,5286,12,571 keywords with 5-700 papers
+VNS,similarity S(a),0.3624,0.3041,0.0004,0.0583,1.192,5286,12,
+VNS,pair agreement A(a): Primary Area,0.2427,0.1661,0.0011,0.0766,1.461,5286,12,
+VNS,keyword concentration,0.3884,0.2176,0.0024,0.1709,1.785,5286,12,571 keywords with 5-700 papers
+Memetic,similarity S(a),0.3766,0.3042,0.0004,0.0724,1.238,5286,12,
+Memetic,pair agreement A(a): Primary Area,0.2604,0.1661,0.0009,0.0942,1.567,5286,12,
+Memetic,keyword concentration,0.4152,0.2174,0.0026,0.1978,1.91,5286,12,571 keywords with 5-700 papers
+area-sorted,similarity S(a),0.3453,0.3042,0.0004,0.0411,1.135,5286,12,
+area-sorted,pair agreement A(a): Primary Area,0.7388,0.1661,0.001,0.5726,4.447,5286,12,
+area-sorted,keyword concentration,0.3497,0.2173,0.0026,0.1324,1.609,5286,12,571 keywords with 5-700 papers

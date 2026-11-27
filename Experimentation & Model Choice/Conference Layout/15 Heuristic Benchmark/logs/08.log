@@ -1,0 +1,57 @@
+5286 papers in 529 clusters -> 12 rooms
+experiment: 20 seeds x 60.0s each (~1200s of search total)
+
+running GRASP across 20 seeds (60.0s budget each)...
+  seed  0: objective 431651.27  similarity 0.3606  (82 restarts)
+  seed  1: objective 433285.09  similarity 0.3619  (76 restarts)
+  seed  2: objective 433157.25  similarity 0.3618  (82 restarts)
+  seed  3: objective 433821.10  similarity 0.3624  (79 restarts)
+  seed  4: objective 432280.24  similarity 0.3611  (81 restarts)
+  seed  5: objective 433145.66  similarity 0.3618  (79 restarts)
+  seed  6: objective 429494.55  similarity 0.3589  (80 restarts)
+  seed  7: objective 431496.18  similarity 0.3605  (82 restarts)
+  seed  8: objective 431415.71  similarity 0.3604  (81 restarts)
+  seed  9: objective 433982.69  similarity 0.3625  (83 restarts)
+  seed 10: objective 431801.75  similarity 0.3607  (82 restarts)
+  seed 11: objective 434298.88  similarity 0.3627  (78 restarts)
+  seed 12: objective 435219.32  similarity 0.3635  (83 restarts)
+  seed 13: objective 433755.24  similarity 0.3623  (76 restarts)
+  seed 14: objective 432309.61  similarity 0.3612  (81 restarts)
+  seed 15: objective 435220.48  similarity 0.3635  (77 restarts)
+  seed 16: objective 434325.98  similarity 0.3628  (81 restarts)
+  seed 17: objective 431364.92  similarity 0.3604  (83 restarts)
+  seed 18: objective 432510.36  similarity 0.3613  (84 restarts)
+  seed 19: objective 432025.26  similarity 0.3609  (77 restarts)
+
+=== across seeds ===
+objective   best 435220.48   mean 432828.08   std 1418.100
+similarity  best   0.3635   mean   0.3616   std 0.0011
+
+=== best run, room summary ===
+   room  capacity  papers  fill_pct  n_clusters  avg_paper_similarity
+ Room 1       700     700     100.0          47                0.4281
+ Room 2       600     600     100.0          67                0.3754
+ Room 3       550     550     100.0          30                0.3427
+ Room 4       500     500     100.0          28                0.3795
+ Room 5       450     450     100.0          37                0.3057
+ Room 6       425     425     100.0          41                0.3631
+ Room 7       400     400     100.0          30                0.4207
+ Room 8       380     380     100.0          51                0.3493
+ Room 9       350     350     100.0          45                0.3086
+Room 10       320     320     100.0          59                0.2911
+Room 11       300     300     100.0          63                0.2717
+Room 12       311     311     100.0          31                0.2950
+
+best-run average within-room paper similarity: 0.3635
+  random-assignment baseline (same room sizes): 0.3040
+  lift over random: +0.0595
+
+=== timing summary (seconds) ===
+  load_data            0.00
+  cluster_stats        0.01
+  similarity           0.00
+  experiment        1208.28
+  save_outputs         0.01
+  TOTAL             1208.31
+
+saved to '08 GRASP Room Layout': 08_room_assignment.csv, 08_room_summary.csv, 08_seed_results.csv, 08_optimization_metrics.csv
