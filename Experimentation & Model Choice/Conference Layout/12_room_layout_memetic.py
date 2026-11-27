@@ -519,7 +519,7 @@ for seed in SEEDS:
     seed_best_obj = fitness[best_idx]
     sim = paper_similarity_of(seed_best_assign)
     seed_rows.append({"seed": seed, "objective": round(seed_best_obj, 4),
-                      "similarity": round(sim, 4), "generations": generations,
+                      "similarity": round(sim, 4), "starts": len(population), "generations": generations,
                       "seconds": round(time.perf_counter() - t_seed, 2)})
     print(f"  seed {seed:>2}: objective {seed_best_obj:8.2f}  similarity {sim:.4f}  "
           f"({generations} generations)")

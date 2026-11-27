@@ -374,7 +374,7 @@ for seed in SEEDS:
             seed_best_assign = a.copy()
     sim, _ = paper_similarity_of(seed_best_assign)
     seed_rows.append({"seed": seed, "objective": round(seed_best_obj, 4),
-                      "similarity": round(sim, 4), "restarts": restarts,
+                      "similarity": round(sim, 4), "starts": restarts, "restarts": restarts,
                       "seconds": round(time.perf_counter() - t_seed, 2)})
     print(f"  seed {seed:>2}: objective {seed_best_obj:8.2f}  similarity {sim:.4f}  "
           f"({restarts} restarts)")

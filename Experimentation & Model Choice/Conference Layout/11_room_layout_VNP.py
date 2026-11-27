@@ -453,7 +453,7 @@ for seed in SEEDS:
     best_assign, best_obj, iters = vns(init, deadline)
     sim = paper_similarity_of(best_assign)
     seed_rows.append({"seed": seed, "objective": round(best_obj, 4),
-                      "similarity": round(sim, 4), "iterations": iters,
+                      "similarity": round(sim, 4), "starts": 1, "iterations": iters,
                       "seconds": round(time.perf_counter() - t_seed, 2)})
     print(f"  seed {seed:>2}: objective {best_obj:8.2f}  similarity {sim:.4f}  "
           f"({iters} shake/descend cycles)")

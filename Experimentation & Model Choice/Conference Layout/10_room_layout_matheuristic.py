@@ -442,7 +442,7 @@ for seed in SEEDS:
                 stall += 1  #that random dozen had nothing to give, try another
     sim = paper_similarity_of(seed_best_assign)
     seed_rows.append({"seed": seed, "objective": round(seed_best_obj, 4),
-                      "similarity": round(sim, 4), "restarts": restarts,
+                      "similarity": round(sim, 4), "starts": restarts, "restarts": restarts,
                       "subsolves": iters, "seconds": round(time.perf_counter() - t_seed, 2)})
     print(f"  seed {seed:>2}: objective {seed_best_obj:8.2f}  similarity {sim:.4f}  "
           f"({restarts} restarts, {iters} sub-solves)")
