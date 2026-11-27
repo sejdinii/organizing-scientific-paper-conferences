@@ -1,20 +1,24 @@
 #final analysis, script 13 of the layout benchmark suite
 #compares the optimisation methods (07 exact + 08 to 12 heuristics) on the
-#paired-seed results each one wrote, and runs the statistical tests
+#seed results each one wrote, and runs the statistical tests
 
 #what it does in plain words:
 #reads <id>_seed_results.csv for every method thats been run (any subset works), then
 #builds one summary table (objective + similarity best/mean/std, time),
 #computes each heuristics GAP to 07s proven optimum,
-#runs a friedman omnibus test across the heuristics on the objective,
-#and pairwise wilcoxon signed-rank tests with holm correction
-#everything is paired by seed, so for the pairing to be valid every method must
-#have been run with the SAME TIME_BUDGET and SEEDS
+#runs a kruskal-wallis omnibus test across the heuristics on the objective,
+#and pairwise mann-whitney u tests with holm correction,
+#and writes the latex table for the paper
+#every method must have been run with the SAME TIME_BUDGET and SEEDS, so all
+#of them get the same number of equally long runs
 
+#the runs of different methods are independent: seed 3 of one method and
+#seed 3 of another share only the number, since each method draws its random
+#numbers in its own order. so the tests are UNPAIRED - each method is a sample
+#of independent runs, and the samples are compared as wholes
 #the testing protocol, one rank-based omnibus test first and corrected pairwise
-#tests after, is the standard way of comparing randomised algorithms over shared
-#runs (demsar 2006, garcia & herrera 2008)
-#the three tests themselves: friedman 1937, wilcoxon 1945, holm 1979
+#tests after, follows demsar 2006 and garcia & herrera 2008
+#the three tests themselves: kruskal & wallis 1952, mann & whitney 1947, holm 1979
 #rank-based tests are used since nothing guarantees the objectives are normally
 #distributed, and ranks dont care about that
 
@@ -22,13 +26,14 @@
 
 #outputs land in their own folder next to this script:
 #13 Heuristics Method Comparison/13_comparison_table.csv
-#13 Heuristics Method Comparison/13_pairwise_wilcoxon.csv
+#13 Heuristics Method Comparison/13_pairwise_mannwhitney.csv
+#13 Heuristics Method Comparison/13_table_heuristics.tex   the table for the paper
 
 #libraries used in this script and where each one comes from:
 #pathlib is python standard library, docs.python.org
 #numpy does the array math, harris et al. 2020, github.com/numpy/numpy
 #pandas reads and writes the csvs, mckinney 2010, github.com/pandas-dev/pandas
-#scipy provides the friedman and wilcoxon tests, virtanen et al. 2020,
+#scipy provides the kruskal-wallis and mann-whitney tests, virtanen et al. 2020,
 #github.com/scipy/scipy, stats docs at docs.scipy.org
 
 from pathlib import Path
@@ -89,10 +94,9 @@ if missing:
     print("not run / skipped:", ", ".join(f"{k} ({METHODS[k][0]})" for k in missing))
 
 #ALIGNING ON SHARED SEEDS
-#the tests below are paired, seed 3 of one method against seed 3 of another,
-#the blocked design demsar 2006 describes, and pairing only works when the
-#methods share seeds, so everything gets restricted to the common set
-#set.intersection across all the index sets finds the seeds every method has
+#the tests below are unpaired, but every method should still have the same
+#runs - the same seeds and as many of them - so everything gets restricted to
+#the seeds all methods have. set.intersection finds them
 common = sorted(set.intersection(*[set(df.index) for df in data.values()]))
 if not common:
     print("\nthe result files share no common seeds; cannot pair them.")
@@ -166,85 +170,145 @@ print("\n================== SUMMARY ==================")
 print(table.to_string(index=False))
 print("(gap_%, = how far below the reference objective; 0 means it matched the optimum)")
 
+#LATEX TABLE FOR THE PAPER
+#the heuristics comparison table of the paper (section 7), ready to \input
+#columns are the heuristics in the order of HEURISTICS, rows over the seeds:
+#  best score        the highest objective of any seed
+#  average score     the mean objective, the spread is its std (same as above)
+#  paper similarity  the mean within-room paper similarity of the seeds
+#  start layouts     layouts built from scratch per seed, the "starts" column
+#                    08 to 12 write (grasp restarts, tabu trajectories,
+#                    matheuristic restarts, 1 for vns, the population for memetic)
+#the best value per row is bold, for the spread the smallest one
+#the caption takes budget, clusters and rooms from the methods own metrics files
+TABLE_NAMES = {"08": "GRASP", "09": "Tabu", "10": "Matheuristic", "11": "VNS", "12": "Memetic"}
+tab_keys = [k for k in HEURISTICS if k in data]
+
+def tex_int(x):
+    #467788.4 -> 467\,788, a thin space as thousands separator
+    return f"{int(round(x)):,}".replace(",", "\\,")
+
+def tex_row(label, values, fmt, best=max):
+    finite = [v for v in values if not np.isnan(v)]
+    top = best(finite) if best and finite else None
+    cells = ["--" if np.isnan(v) else
+             (f"\\textbf{{{fmt(v)}}}" if top is not None and v == top else fmt(v))
+             for v in values]
+    return f"{label} & " + " & ".join(cells) + " \\\\"
+
+if tab_keys:
+    objs = {k: data[k][METRIC].dropna().to_numpy(float) for k in tab_keys}
+    sims = {k: data[k]["similarity"].to_numpy(float) for k in tab_keys}
+    starts = {k: data[k]["starts"].to_numpy(float) if "starts" in data[k].columns
+              else np.array([np.nan]) for k in tab_keys}
+    metrics = pd.read_csv(BASE_DIR / METHODS[tab_keys[0]][1].replace("seed_results", "optimization_metrics")).iloc[0]
+    tex = "\n".join([
+        "% written by 13_layout_method_comparison.py - do not edit by hand, rerun the script",
+        "\\begin{table}",
+        "\\centering",
+        (f"\\caption{{Performance of the heuristics with a {metrics['time_budget_s']:g}\\,s time budget "
+         f"per attempt ({int(metrics['n_clusters'])} clusters, {int(metrics['n_rooms'])} rooms, "
+         f"{len(common)} attempts per method). Scores are $f(a)$ (Eq.~1); the spread is their "
+         "standard deviation over the attempts. Paper similarity is the mean of $S$ (Eq.~2) over "
+         "the attempts' layouts. Start layouts counts the layouts built from scratch per attempt. "
+         "Best value per row in bold.}"),
+        "\\label{tab:heuristics}",
+        "\\begin{tabular}{l" + "r" * len(tab_keys) + "}",
+        "\\hline",
+        " & " + " & ".join(TABLE_NAMES[k] for k in tab_keys) + " \\\\",
+        "\\hline",
+        tex_row("Best score", [objs[k].max() for k in tab_keys], tex_int),
+        tex_row("Average score", [objs[k].mean() for k in tab_keys], tex_int),
+        tex_row("Spread (std)", [objs[k].std() for k in tab_keys], tex_int, best=min),
+        tex_row("Paper similarity", [np.nanmean(sims[k]) for k in tab_keys], lambda v: f"{v:.4f}"),
+        tex_row("Start layouts per attempt",
+                [np.nan if np.isnan(starts[k]).all() else np.nanmean(starts[k]) for k in tab_keys],
+                lambda v: f"{v:.1f}", best=None),
+        "\\hline",
+        "\\end{tabular}",
+        "\\end{table}",
+        "",
+    ])
+    (OUT_DIR / "13_table_heuristics.tex").write_text(tex, encoding="utf-8")
+    print("\nlatex table for the paper: 13 Heuristics Method Comparison/13_table_heuristics.tex")
+    if any(np.isnan(starts[k]).all() for k in tab_keys):
+        print("  note: some results have no 'starts' column (older runs), shown as --")
+
 #STATISTICAL TESTS
-#run on the objective, among the heuristics only, paired by seed
+#run on the objective, among the heuristics only, unpaired: each method is a
+#sample of independent runs
 #07 stays out since an exact solver isnt a random method, theres nothing to test
 het = [k for k in HEURISTICS if k in data]
-print("\n================== STATISTICAL TESTS (objective, paired by seed) ==================")
+print("\n================== STATISTICAL TESTS (objective, unpaired) ==================")
 if len(het) < 2:
     print("need at least two heuristics to compare; nothing to test.")
     raise SystemExit(0)
 
-#M stacks the objectives into a methods x seeds grid
-#np.ptp is peak to peak, the range across the methods for each single seed
-#if that range is zero on every seed, all methods scored identically everywhere
-obj_mat = {k: data[k][METRIC].to_numpy(float) for k in het}
-M = np.vstack([obj_mat[k] for k in het])            #methods x seeds grid
-per_seed_spread = np.ptp(M, axis=0)                 #range across methods, per seed
-all_tied = bool(np.allclose(per_seed_spread, 0))
+#one array of objectives per method, failed runs (nan) left out
+obj_mat = {k: data[k][METRIC].dropna().to_numpy(float) for k in het}
 
 #identical results everywhere are a legitimate outcome, not an error
 #the tests would have nothing to work with, so the script says so plainly
 #and still writes the pairwise file, so the output files always exist
-if all_tied:
-    print("all heuristics produced the SAME objective on every shared seed.")
+all_values = np.concatenate([obj_mat[k] for k in het])
+if np.allclose(all_values, all_values[0]):
+    print("all heuristics produced the SAME objective on every run.")
     print("-> there is nothing to test: no method is better than another on this instance.")
     print("   (this is a legitimate result. to make the methods separate, shorten TIME_BUDGET")
     print("    or raise the cluster count in 05, then re-run everything and this script.)")
-    pd.DataFrame([{"A": METHODS[a][0], "B": METHODS[b][0], "median_obj_diff": 0.0,
-                   "p_raw": None, "p_holm": None, "note": "identical on all seeds"}
+    pd.DataFrame([{"A": METHODS[a][0], "B": METHODS[b][0], "median_diff": 0.0,
+                   "prob_A_beats_B": 0.5, "p_raw": None, "p_holm": None,
+                   "note": "identical on all runs"}
                   for i, a in enumerate(het) for b in het[i + 1:]]
-                 ).to_csv(OUT_DIR / "13_pairwise_wilcoxon.csv", index=False)
+                 ).to_csv(OUT_DIR / "13_pairwise_mannwhitney.csv", index=False)
     print("\nsaved into: 13 Heuristics Method Comparison")
     raise SystemExit(0)
 
-#FRIEDMAN OMNIBUS TEST (friedman 1937)
+#KRUSKAL-WALLIS OMNIBUS TEST (kruskal & wallis 1952)
 #one test across all the heuristics at once, run before any pairwise digging,
 #which is the order the demsar 2006 protocol prescribes
-#it ranks the methods within each seed and asks whether the average ranks differ
-#more than chance would allow, and it needs at least 3 methods to make sense
+#it ranks all runs of all methods together and asks whether the average rank
+#of some method differs more than chance would allow. its the unpaired
+#counterpart of the friedman test, and needs at least 3 methods to make sense
 if len(het) >= 3:
     try:
-        chi2, p_fried = stats.friedmanchisquare(*[obj_mat[k] for k in het])
-        verdict = "a significant difference" if p_fried < ALPHA else "no significant difference"
-        print(f"Friedman test across {len(het)} heuristics: chi2 = {chi2:.3f}, p = {p_fried:.4g}")
+        h, p_kw = stats.kruskal(*[obj_mat[k] for k in het])
+        verdict = "a significant difference" if p_kw < ALPHA else "no significant difference"
+        print(f"Kruskal-Wallis test across {len(het)} heuristics: H = {h:.3f}, p = {p_kw:.4g}")
         print(f"  -> {verdict} among the heuristics at alpha = {ALPHA}.")
     except Exception as e:
-        p_fried = None
-        print(f"Friedman test could not be computed: {e}")
+        p_kw = None
+        print(f"Kruskal-Wallis test could not be computed: {e}")
 else:
-    p_fried = None
-    print("(only two heuristics present - skipping Friedman, going straight to Wilcoxon.)")
+    p_kw = None
+    print("(only two heuristics present - skipping Kruskal-Wallis, going straight to Mann-Whitney.)")
 
-#PAIRWISE WILCOXON SIGNED-RANK TESTS (wilcoxon 1945)
-#every pair of heuristics, tested on the per-seed differences
-#signed-rank uses the sizes of the differences, not just their signs, and being
-#paired it compares like with like, seed 3 against seed 3
-#a pair thats identical on every seed gets recorded with no p value, since the
-#test needs some variation to work on
-#the nan mask drops any seed missing in either method of the pair
+#PAIRWISE MANN-WHITNEY U TESTS (mann & whitney 1947)
+#every pair of heuristics, two-sided, comparing the two sets of runs as wholes
+#next to the p value two readable effect sizes:
+#  median_diff     median of A minus median of B
+#  prob_A_beats_B  U / (n_A * n_B), the chance that a random run of A scores
+#                  higher than a random run of B (ties count half). 0.5 means
+#                  no difference, 1.0 means every run of A beats every run of B
 pairs = [(a, b) for i, a in enumerate(het) for b in het[i + 1:]]
 raw = {}
 rows = []
 for a, b in pairs:
     da, db = obj_mat[a], obj_mat[b]
-    mask = ~(np.isnan(da) | np.isnan(db))
-    da, db = da[mask], db[mask]
-    diff = da - db
-    if np.allclose(diff, 0):
-        rows.append({"A": METHODS[a][0], "B": METHODS[b][0], "median_obj_diff": 0.0,
-                     "p_raw": None, "note": "identical on all seeds"})
+    median_diff = round(float(np.median(da) - np.median(db)), 4)
+    if np.allclose(np.concatenate([da, db]), da[0]):
+        rows.append({"A": METHODS[a][0], "B": METHODS[b][0], "median_diff": 0.0,
+                     "prob_A_beats_B": 0.5, "p_raw": None, "note": "identical on all runs"})
         continue
     try:
-        _, p = stats.wilcoxon(da, db)               #zero differences get dropped by scipys default handling
+        u, p = stats.mannwhitneyu(da, db, alternative="two-sided")
         raw[(a, b)] = p
-        rows.append({"A": METHODS[a][0], "B": METHODS[b][0],
-                     "median_obj_diff": round(float(np.median(diff)), 4),
+        rows.append({"A": METHODS[a][0], "B": METHODS[b][0], "median_diff": median_diff,
+                     "prob_A_beats_B": round(float(u) / (len(da) * len(db)), 3),
                      "p_raw": p, "note": ""})
     except Exception as e:
-        rows.append({"A": METHODS[a][0], "B": METHODS[b][0],
-                     "median_obj_diff": round(float(np.median(diff)), 4),
-                     "p_raw": None, "note": f"test failed: {e}"})
+        rows.append({"A": METHODS[a][0], "B": METHODS[b][0], "median_diff": median_diff,
+                     "prob_A_beats_B": None, "p_raw": None, "note": f"test failed: {e}"})
 
 #HOLM-BONFERRONI CORRECTION (holm 1979)
 #running ten tests at 5 percent each inflates the chance of a fluke finding,
@@ -268,22 +332,22 @@ if raw:
 for row in rows:
     a = next(k for k in het if METHODS[k][0] == row["A"])
     b = next(k for k in het if METHODS[k][0] == row["B"])
-    row["p_holm"] = round(holm[(a, b)], 4) if (a, b) in holm else None
-    if row["p_raw"] is not None:
-        row["p_raw"] = round(row["p_raw"], 4)
+    row["p_holm"] = holm[(a, b)] if (a, b) in holm else None
 
-pair_table = pd.DataFrame(rows)[["A", "B", "median_obj_diff", "p_raw", "p_holm", "note"]]
-pair_table.to_csv(OUT_DIR / "13_pairwise_wilcoxon.csv", index=False)
+pair_table = pd.DataFrame(rows)[["A", "B", "median_diff", "prob_A_beats_B",
+                                 "p_raw", "p_holm", "note"]]
+pair_table.to_csv(OUT_DIR / "13_pairwise_mannwhitney.csv", index=False)
 
-print("\npairwise Wilcoxon signed-rank (Holm-corrected):")
-print(pair_table.to_string(index=False))
-print(f"(median_obj_diff = median of A-B across seeds; p_holm < {ALPHA} means a real difference)")
+print("\npairwise Mann-Whitney U, two-sided (Holm-corrected):")
+print(pair_table.to_string(index=False, float_format=lambda v: f"{v:.4g}"))
+print(f"(median_diff = median of A minus median of B; prob_A_beats_B = chance a random run "
+      f"of A beats one of B; p_holm < {ALPHA} means a real difference)")
 
 #PLAIN VERDICT
 #the highest mean objective gets named, and if no pairwise difference survived
 #the correction the honest reading is a tie, and the tiebreak is simplicity or speed
-best = max(het, key=lambda k: np.nanmean(obj_mat[k]))
-print(f"\nhighest mean objective: {METHODS[best][0]} ({np.nanmean(obj_mat[best]):.2f})")
+best = max(het, key=lambda k: np.mean(obj_mat[k]))
+print(f"\nhighest mean objective: {METHODS[best][0]} ({np.mean(obj_mat[best]):.2f})")
 sig = [r for r in rows if r.get("p_holm") is not None and r["p_holm"] < ALPHA]
 if not sig:
     print("but no pairwise difference is statistically significant after correction:")
