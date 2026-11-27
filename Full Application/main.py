@@ -5,7 +5,8 @@
 #   2. checks the input makes sense (friendly errors, no crashes)
 #   3. embedding turns the abstracts into vectors
 #   4. clustering groups similar papers into small topic clusters
-#   5. grasp packs whole clusters into the rooms
+#   5. the assignment heuristic (matheuristic by default, or grasp) packs
+#      whole clusters into the rooms
 #   6. quality measures how good the layout really is
 #   7. saves the layout + a room summary + a small quality report
 #
@@ -15,11 +16,12 @@
 # optional flags:
 #   --abstract-col   name of the abstract column (default: Abstract)
 #   --id-col         name of the paper id column (default: row numbers 1,2,3...)
+#   --method         matheuristic (default, needs ortools) or grasp
 #   --out            output folder (default: a new "Production N" folder next
 #                    to main.py - Production 1, Production 2, ... one per run)
 #
 # this is the only file that knows about files, paths and users. the other four
-# files (embedding, clustering, grasp, quality) never touch a file or a path -
+# files (embedding, clustering, heuristic, quality) never touch a file or a path -
 # they get data handed in and give data back.
 
 import argparse
@@ -40,7 +42,6 @@ for sub in ("Embeddings", "Clustering", "Heuristics", "Layout Evaluation"):
 
 from embeddings_miniLM import embed
 from hierarchical_clustering import build_tree, cut_tree, cluster_info, similarity_table
-from GRASP import grasp, room_loads
 from layout_evaluation import (within_room_similarity, random_baseline_similarity,
                                paper_similarity_of, room_summary)
 
@@ -57,13 +58,13 @@ PAPERS_PER_CLUSTER = 10
 # every room must hold at least this many papers. 1 = no empty rooms
 MIN_PER_ROOM = 1
 
-# how many independent tries grasp gets. we keep the best one.
+# how many independent tries the heuristic gets. we keep the best one.
 # a few long tries beats many short ones when all we want is one good layout
 N_SEEDS = 5
 
 
 def auto_time_budget(n_papers):
-    """seconds of grasp search per try, scaled to the input size.
+    """seconds of heuristic search per try, scaled to the input size.
     rough rule: 1 second per 100 papers, never below 10s, never above 300s.
     at the thesis scale (~5300 papers) this gives ~53s, close to the 60s that
     produced a healthy benchmark. a starting rule, can be tuned later"""
@@ -87,6 +88,10 @@ def main():
                     help="override: name of the category column for the output labels.\n"
                          "normally not needed - common names like Primary Area, category,\n"
                          "track or topic are found automatically")
+    ap.add_argument("--method", default="matheuristic",
+                    choices=["matheuristic", "grasp"],
+                    help="assignment heuristic (default: matheuristic, the winner "
+                         "of the benchmark; grasp needs no ortools)")
     ap.add_argument("--out", default=None,
                     help="output folder (default: a new Production N folder next to main.py)")
     args = ap.parse_args()
@@ -212,7 +217,7 @@ def main():
     n_clusters = max(R, min(n, round(n / PAPERS_PER_CLUSTER)))
     budget = auto_time_budget(n)
     print(f"clustering into {n_clusters} groups; "
-          f"grasp gets {N_SEEDS} tries x {budget:.0f}s each")
+          f"{args.method} gets {N_SEEDS} tries x {budget:.0f}s each")
 
     # ---- step 4: abstracts -> vectors ----
 
@@ -238,15 +243,23 @@ def main():
     W = similarity_table(sums)
     print(f"{len(cluster_ids)} clusters (sizes {sizes.min()}-{sizes.max()})")
 
-    # ---- step 6: clusters -> rooms, with grasp ----
+    # ---- step 6: clusters -> rooms, with the chosen heuristic ----
 
-    # grasp doesnt compute paper similarity itself. we hand it this small
-    # function from quality so every try gets a similarity number in the
-    # results - for reporting only, grasp never optimizes on it
+    # each heuristic is imported only when its chosen, so a heuristic file
+    # can be deleted without breaking the other one
+    if args.method == "grasp":
+        from GRASP import grasp as assign_clusters
+    else:
+        from Matheuristic import matheuristic as assign_clusters
+
+    # the heuristic doesnt compute paper similarity itself. we hand it this
+    # small function from quality so every try gets a similarity number in the
+    # results - for reporting only, the search never optimizes on it
     sim_fn = lambda a: paper_similarity_of(a, clusters_pos, emb, R)
-    print(f"packing clusters into rooms...")
-    best, seed_rows = grasp(sizes, caps, W, MIN_PER_ROOM, budget,
-                            list(range(N_SEEDS)), similarity_fn=sim_fn, verbose=True)
+    print(f"packing clusters into rooms with {args.method}...")
+    best, seed_rows = assign_clusters(sizes, caps, W, MIN_PER_ROOM, budget,
+                                      list(range(N_SEEDS)), similarity_fn=sim_fn,
+                                      verbose=True)
     if best is None:
         print("could not build a valid layout - these room sizes cannot hold the "
               "paper groups. try adding capacity.")
@@ -299,7 +312,7 @@ def main():
         f"source: {papers_path.name}\n"
         f"papers: {n}   rooms: {R}   seats: {int(caps.sum())}\n"
         f"clusters: {len(cluster_ids)} (~{PAPERS_PER_CLUSTER} papers each)\n"
-        f"method: grasp, {N_SEEDS} tries x {budget:.0f}s, best kept\n\n"
+        f"method: {args.method}, {N_SEEDS} tries x {budget:.0f}s, best kept\n\n"
         f"average within-room paper similarity: {overall:.4f}\n"
         f"random-assignment baseline:           {baseline:.4f}\n"
         f"lift over random:                     {overall - baseline:+.4f}\n"

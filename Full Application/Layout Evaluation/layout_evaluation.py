@@ -1,6 +1,6 @@
 #layout_evaluation.py - step 5 of the pipeline: judges how good a layout really is
 
-#grasp optimizes a score built on whole clusters. with every room exactly
+#the assignment heuristic optimizes a score built on whole clusters. with every room exactly
 #full that score is equivalent to the paper-level similarity, otherwise it is
 #close to it. this file measures the real thing: how similar are the ACTUAL
 #papers that ended up sharing a room. it also answers "compared to what?" by scoring a
@@ -177,14 +177,14 @@ def random_baseline_similarity(room_sizes, emb, R, n_trials=5, seed=42):
 def paper_similarity_of(assign, clusters_pos, embeddings, R):
     """convenience: takes a cluster->room layout, translates it to paper->room
     using clusters_pos, and returns the overall paper similarity. this is the
-    small function main hands to grasp for per-try reporting."""
+    small function main hands to the heuristic for per-try reporting."""
     paper_room_idx = assign[clusters_pos]
     _, overall = within_room_similarity(paper_room_idx, embeddings, R)
     return overall
 
 
 def _room_loads(assign, sizes, R):
-    # tiny local seat counter. grasp has its own copy of this - kept separate
+    # tiny local seat counter. the heuristics have their own copies - kept separate
     # on purpose so the step files never depend on each other
     loads = np.zeros(R, dtype=int)
     for i in range(len(assign)):

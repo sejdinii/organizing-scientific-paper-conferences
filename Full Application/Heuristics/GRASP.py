@@ -1,9 +1,10 @@
 #grasp.py - step 4 of the pipeline: clusters go in, a room layout comes out
 
 #the job: put whole clusters into rooms so that similar clusters end up
-#together, without ever going over a rooms seat limit. this is the method
-#that won my benchmark against four other heuristics, so its the one the
-#tool uses.
+#together, without ever going over a rooms seat limit. this is the
+#alternative to the default matheuristic (Matheuristic.py), chosen with
+#--method grasp. it needs no or-tools, but scored lower in the benchmark
+#(script 13 in Experimentation & Model Choice).
 
 #how grasp works in one breath: build a decent layout with a bit of
 #randomness, polish it with small moves until it stops improving, write down

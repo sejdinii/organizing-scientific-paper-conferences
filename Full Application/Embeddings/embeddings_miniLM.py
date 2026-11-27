@@ -54,7 +54,7 @@ def embed(abstracts, model_name="sentence-transformers/all-MiniLM-L6-v2",
 
     # the actual work. normalize_embeddings=True scales every vector to
     # length 1 so similarity becomes a simple dot product - clustering and
-    # grasp both assume this, do not remove it
+    # the assignment heuristic both assume this, do not remove it
     vectors = model.encode(list(abstracts),
                            normalize_embeddings=True,
                            show_progress_bar=show_progress)

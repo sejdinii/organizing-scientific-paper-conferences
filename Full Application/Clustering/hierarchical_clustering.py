@@ -4,9 +4,9 @@
 #similar groups merge first, then the next, until everything is one big group.
 #the tree then gets cut at a chosen height and gives n_clusters small topic boxes.
 
-#this file also computes what grasp needs to know about the clusters:
+#this file also computes what the assignment heuristic needs to know about the clusters:
 #how many papers each one holds, the sum of its paper vectors, and the
-#cluster-vs-cluster similarity table W. that way grasp only
+#cluster-vs-cluster similarity table W. that way the heuristic only
 #has to decide which cluster goes into which room, nothing else.
 
 #strict rule: this file knows nothing about csvs, users, rooms or paths.
@@ -14,7 +14,7 @@
 
 #the method, wards hierarchical clustering (ward 1963)
 #the fast tree-building algorithms scipy runs underneath are mullner 2011
-#grasp, the method this file feeds, is feo & resende 1995, cited in full inside GRASP.py
+#the heuristics this file feeds are cited in full inside Matheuristic.py and GRASP.py
 
 #libraries used in this file and where each one comes from:
 #numpy does the array math, harris et al. 2020, github.com/numpy/numpy
@@ -53,7 +53,7 @@ def cluster(embeddings, n_clusters):
 
 
 def cluster_info(embeddings, labels):
-    """describes the clusters for grasp: sizes, the sum of each clusters paper
+    """describes the clusters for the heuristic: sizes, the sum of each clusters paper
     vectors, and which cluster each paper sits in.
     returns (cluster_ids, sizes, sums, clusters_pos)."""
 
@@ -86,7 +86,7 @@ def cluster_info(embeddings, labels):
 
 
 def similarity_table(sums):
-    """the table W that grasp optimizes on: W[a][b] = how alike clusters a and b are."""
+    """the table W that the heuristic optimizes on: W[a][b] = how alike clusters a and b are."""
 
     # W[a][b] = sum_a . sum_b, which is exactly the total cosine similarity
     # over every paper pair with one paper in a and one in b (the vectors are
