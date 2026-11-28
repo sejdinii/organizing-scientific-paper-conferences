@@ -13,10 +13,11 @@
 #the experiments compute exactly what the tool computes
 
 #libraries used in this file and where each one comes from:
-#sys, time and pathlib are python standard library, docs.python.org
+#random, sys, time and pathlib are python standard library, docs.python.org
 #numpy does the array math, harris et al. 2020, github.com/numpy/numpy
 #pandas reads the csvs and builds the tables, mckinney 2010, github.com/pandas-dev/pandas
 
+import random
 import sys
 import time
 from pathlib import Path
@@ -110,7 +111,10 @@ def our_layout(emb, caps, verbose=True):
     #room. small rooms that must end up exactly full add a second reason: the
     #clusters may be too chunky to add up to every room size. so i also check
     #that a legal start layout can be built, and cut finer until it can.
-    #with one paper per cluster it always can, so this loop always ends
+    #with one paper per cluster it always can, so this loop always ends.
+    #the start builder is random, so it is seeded here - otherwise the
+    #number of clusters could change from one run to the next
+    random.seed(SEED)
     while True:
         labels = cut_tree(tree, n_clusters)
         cluster_ids, sizes, sums, clusters_pos = cluster_info(emb, labels)

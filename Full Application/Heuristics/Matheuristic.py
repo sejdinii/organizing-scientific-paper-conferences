@@ -252,12 +252,13 @@ def matheuristic(sizes, caps, W, min_per_room, time_budget, seeds,
         deadline = t_seed + time_budget
 
         while time.perf_counter() < deadline:
-            # the random build can dead end, so it gets up to 50 attempts
+            # the random build can dead end, so it keeps trying until it
+            # succeeds or the time is up. with small rooms that must be
+            # exactly full, most attempts fail - giving up after a fixed
+            # number would end the seed early and waste its budget
             cur = None
-            for _ in range(50):
+            while cur is None and time.perf_counter() < deadline:
                 cur = construct(sizes, caps, W, min_per_room, rcl_size)
-                if cur is not None:
-                    break
             if cur is None:
                 break
             cur_obj = cluster_objective(cur, W)
