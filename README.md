@@ -6,7 +6,7 @@ Code for my master thesis. The tool takes a list of papers and a set of rooms, g
 
 1. Turns each abstract into a vector with MiniLM.
 2. Groups similar papers with hierarchical clustering.
-3. Assigns the groups to rooms with GRASP.
+3. Assigns the groups to rooms with a matheuristic (GRASP is also available with `--method grasp`).
 4. Checks how good the final layout is.
 
 ## How to run it
