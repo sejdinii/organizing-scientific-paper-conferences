@@ -26,6 +26,23 @@ python main.py --papers my_papers.csv --rooms 700,600,550
 
 `--rooms` is the number of papers each room can hold. Each run saves its results in a new `Production N` folder.
 
+The papers file needs one column of abstracts, called `Abstract` (or name it with `--abstract-col`). `Title` and a category column such as `Primary Area` are used as labels if present.
+
+### Getting the papers from OpenReview
+
+```
+python fetch_openreview.py --venue NeurIPS.cc/2025/Conference
+```
+
+writes the accepted papers of the venue to `NeurIPS.cc_2025_Conference.csv`, ready for `main.py`. The venue id is the one on the conference page on openreview.net. The script reads your login from a `.env` file:
+
+```
+OPENREVIEW_USERNAME=you@example.org
+OPENREVIEW_PASSWORD=your-password
+```
+
+or asks for it. Only venues on OpenReview API 2 (roughly 2023 onwards) are supported.
+
 `--method grasp` uses GRASP instead of the default matheuristic. It needs no `ortools`, but scored lower in the benchmark.
 
 ## Folders
