@@ -6,7 +6,7 @@ Code for my master thesis. The tool takes a list of papers and a set of rooms, g
 
 1. Turns each abstract into a vector with MiniLM.
 2. Groups similar papers with hierarchical clustering.
-3. Assigns the groups to rooms with GRASP.
+3. Assigns the groups to rooms with a matheuristic: CP-SAT repeatedly re-places a few groups optimally while the rest stay fixed.
 4. Checks how good the final layout is.
 
 ## How to run it
@@ -25,6 +25,8 @@ python main.py --papers my_papers.csv --rooms 700,600,550
 ```
 
 `--rooms` is the number of papers each room can hold. Each run saves its results in a new `Production N` folder.
+
+`--method grasp` uses GRASP instead of the default matheuristic. It needs no `ortools`, but scored lower in the benchmark.
 
 ## Folders
 
