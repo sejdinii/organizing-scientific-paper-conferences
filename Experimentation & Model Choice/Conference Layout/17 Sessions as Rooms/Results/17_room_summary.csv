@@ -1,0 +1,7 @@
+session,papers,NeurIPS_similarity,ours_similarity,NeurIPS_top_areas,ours_top_areas
+1,839,0.3041,0.387,deep_learning (288); applications (153); theory (79),deep_learning (375); applications (169); general_machine_learning (62)
+2,830,0.302,0.3111,deep_learning (253); applications (155); theory (86),theory (299); optimization (116); general_machine_learning (93)
+3,854,0.3044,0.4169,deep_learning (270); applications (169); theory (67),applications (455); deep_learning (288); social_and_economic_aspects_of_machine_learning (34)
+4,859,0.303,0.4075,deep_learning (269); applications (156); social_and_economic_aspects_of_machine_learning (84),deep_learning (273); reinforcement_learning (239); applications (153)
+5,855,0.3073,0.3287,deep_learning (249); applications (165); theory (74),deep_learning (277); machine_learning_for_sciences (193); neuroscience_and_cognitive_science (84)
+6,827,0.3029,0.3519,deep_learning (286); applications (147); theory (83),deep_learning (352); social_and_economic_aspects_of_machine_learning (170); applications (79)
