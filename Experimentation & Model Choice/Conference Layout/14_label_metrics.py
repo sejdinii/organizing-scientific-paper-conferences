@@ -25,7 +25,8 @@
 #real paper ids (e.g. the neurips Number), pass --papers-id-col Number
 
 #outputs land in their own folder next to this script:
-#14 Label Metrics/14_label_metrics.csv
+#14 Label Metrics/14_label_metrics.csv (another name with --out, e.g. for a
+#second dataset, so the first file is not overwritten)
 
 #libraries used in this script and where each one comes from:
 #argparse, sys and pathlib are python standard library, docs.python.org
@@ -88,6 +89,8 @@ def main():
                          "times (default: Primary Area if present)")
     ap.add_argument("--keyword-col", default="Keywords",
                     help="'; '-separated keyword column, skipped if missing")
+    ap.add_argument("--out", default="14_label_metrics.csv",
+                    help="file name inside the 14 Label Metrics folder")
     args = ap.parse_args()
 
     #same cleaning as main.py, so row numbers line up with its layouts
@@ -175,10 +178,10 @@ def main():
 
     out = pd.DataFrame(rows)
     OUT_DIR.mkdir(exist_ok=True)
-    out.to_csv(OUT_DIR / "14_label_metrics.csv", index=False)
+    out.to_csv(OUT_DIR / args.out, index=False)
     print()
     print(out.drop(columns=["papers", "rooms"]).to_string(index=False))
-    print(f"\nsaved to {OUT_DIR / '14_label_metrics.csv'}")
+    print(f"\nsaved to {OUT_DIR / args.out}")
     return 0
 
 

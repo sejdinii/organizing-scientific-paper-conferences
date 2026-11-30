@@ -1,0 +1,4 @@
+layout,metric,value,random_mean,random_std,lift,ratio,papers,rooms,detail
+ours,similarity S(a),0.1816,0.0658,0.0002,0.1158,2.761,10000,12,
+ours,pair agreement A(a): primary_cat,0.0733,0.0155,0.0001,0.0578,4.728,10000,12,
+ours,pair agreement A(a): group,0.4025,0.1114,0.0001,0.2911,3.612,10000,12,
