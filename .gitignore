@@ -4,3 +4,7 @@
 *.zip 
 
 __pycache__/
+
+# arxiv snapshot (5.2 GB) and the full gathered set (97 MB), rebuilt by the arXiv Dataset scripts
+arxiv-metadata-oai-snapshot.json
+Experimentation & Model Choice/arXiv Dataset/Dataset/papers_dataset.csv
